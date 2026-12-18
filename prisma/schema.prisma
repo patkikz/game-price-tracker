@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  id           String          @id @default(cuid())
+  cheapSharkId String          @unique
+  steamAppId   String?
+  title        String
+  thumb        String
+  targetPrice  Float?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  snapshots    PriceSnapshot[]
+}
+
+model PriceSnapshot {
+  id          String   @id @default(cuid())
+  gameId      String
+  game        Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  storeId     String
+  storeName   String
+  price       Float
+  retailPrice Float
+  isOnSale    Boolean  @default(false)
+  dealUrl     String
+  recordedAt  DateTime @default(now())
+
+  @@index([gameId, recordedAt])
+  @@index([gameId, storeId, recordedAt])
+}
+
+model Store {
+  id                String  @id @default(cuid())
+  cheapSharkStoreId String  @unique
+  name              String
+  isActive          Boolean @default(true)
+  iconUrl           String
+}

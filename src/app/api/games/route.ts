@@ -61,6 +61,23 @@ export async function GET() {
         lowestDeal !== null &&
         lowestDeal.price <= game.targetPrice;
 
+      // Chronological lowest-price sparkline (last 12 timestamp buckets)
+      const byMinute = new Map<string, { ts: number; price: number }>();
+      for (const snap of game.snapshots) {
+        const key = snap.recordedAt.toISOString().slice(0, 16);
+        const existing = byMinute.get(key);
+        if (!existing || snap.price < existing.price) {
+          byMinute.set(key, {
+            ts: snap.recordedAt.getTime(),
+            price: snap.price,
+          });
+        }
+      }
+      const sparkline = Array.from(byMinute.values())
+        .sort((a, b) => a.ts - b.ts)
+        .slice(-12)
+        .map((point) => point.price);
+
       return {
         id: game.id,
         cheapSharkId: game.cheapSharkId,
@@ -79,6 +96,7 @@ export async function GET() {
         allTimeLowestTracked,
         storeCount: currentDeals.length,
         snapshotCount: game.snapshots.length,
+        sparkline,
         currentDeals,
       };
     });

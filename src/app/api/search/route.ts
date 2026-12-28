@@ -1,10 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, connection } from "next/server";
 import { searchCheapSharkGames } from "@/lib/cheapshark";
 import { prisma } from "@/lib/db";
 
 export async function GET(request: NextRequest) {
+  await connection();
+
   const q = request.nextUrl.searchParams.get("q")?.trim() ?? "";
-  if (!q) {
+  if (q.length < 2) {
     return NextResponse.json({ results: [] });
   }
 
